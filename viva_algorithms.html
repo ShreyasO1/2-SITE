@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Viva Exam Algorithms - Practicals Reference</title>
+    <style>
+        body {
+            background: #181c24;
+            color: #eaeaea;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0 0 50px 0;
+        }
+        h1, h2 {
+            color: #89caff;
+        }
+        section {
+            background: #23293a;
+            border-radius: 10px;
+            margin: 28px auto;
+            box-shadow: 0 3px 10px #0005;
+            padding: 24px 22px 12px 22px;
+            max-width: 900px;
+        }
+        .algo-title {
+            color: #8fd3ff;
+        }
+        .points {
+            margin-left: 12px;
+        }
+        pre {
+            background: #141920;
+            color: #ffeea3;
+            padding: 14px 14px 16px 14px;
+            border-radius: 6px;
+            font-size: 1.05em;
+            line-height: 1.4em;
+            margin-top: 12px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            padding: 2px 14px;
+            background: #333a55;
+            color: #89caff;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: .95em;
+            opacity: 0.94;
+            transition: background .2s;
+            z-index: 3;
+        }
+        .copy-btn:hover {
+            background: #29487f;
+            color: #fff;
+        }
+        a { color: #5acfff; }
+    </style>
+</head>
+<body>
+<h1>Viva Exam Practicals: Algorithms & Solutions</h1>
+
+<section>
+    <h2 class="algo-title">1. Merge Sort & Quick Sort (with Complexity)</h2>
+    <div class="points">
+        <b>Merge Sort</b>: Divide array into halves, sort each, merge.<br>
+        <b>Complexity</b>: Time: O(n log n), Space: O(n)
+        <pre><button class="copy-btn">Copy</button>
+def merge_sort(arr):
+    if len(arr) > 1:
+        mid = len(arr) // 2
+        L, R = arr[:mid], arr[mid:]
+        merge_sort(L)
+        merge_sort(R)
+        i = j = k = 0
+        while i < len(L) and j < len(R):
+            if L[i] < R[j]:
+                arr[k] = L[i]; i += 1
+            else:
+                arr[k] = R[j]; j += 1
+            k += 1
+        while i < len(L):
+            arr[k] = L[i]; i += 1; k += 1
+        while j < len(R):
+            arr[k] = R[j]; j += 1; k += 1
+        </pre>
+        <b>Quick Sort</b>: Pick pivot, partition array, sort partitions.<br>
+        <b>Complexity</b>: Average: O(n log n), Worst: O(n^2), Space: O(log n)
+        <pre><button class="copy-btn">Copy</button>
+def quick_sort(arr):
+    if len(arr) <= 1: return arr
+    pivot = arr[0]
+    less = [x for x in arr[1:] if x <= pivot]
+    greater = [x for x in arr[1:] if x > pivot]
+    return quick_sort(less) + [pivot] + quick_sort(greater)
+        </pre>
+    </div>
+</section>
+
+<section>
+    <h2 class="algo-title">2. Binary Search Tree (BST): Pre, In, Post Order & Complexity</h2>
+    <div class="points">
+        <pre><button class="copy-btn">Copy</button>
+class Node:
+    def __init__(self, val):
+        self.left = self.right = None; self.val = val
+def insert(root, key):
+    if not root: return Node(key)
+    if key < root.val: root.left = insert(root.left, key)
+    else: root.right = insert(root.right, key)
+    return root
+def inorder(root):
+    if root: inorder(root.left); print(root.val, end=' '); inorder(root.right)
+def preorder(root):
+    if root: print(root.val, end=' '); preorder(root.left); preorder(root.right)
+def postorder(root):
+    if root: postorder(root.left); postorder(root.right); print(root.val, end=' ')
+        </pre>
+        <b>Time Complexity</b> (insert/search/delete): O(h), for balanced tree O(log n).<br>
+        <b>Traversal</b>: O(n)
+    </div>
+</section>
+
+<section>
+    <h2 class="algo-title">3. BST: Insert, Delete, Search, Display, Complexity</h2>
+    <div class="points">
+        <b>Insert</b>: See previous code.<br>
+        <b>Search</b>: Recursive.
+        <pre><button class="copy-btn">Copy</button>
+def search(root, key):
+    if not root or root.val == key: return root
+    if key < root.val: return search(root.left, key)
+    else: return search(root.right, key)
+        </pre>
+        <b>Delete</b>:
+        <pre><button class="copy-btn">Copy</button>
+def delete(root, key):
+    if not root: return root
+    if key < root.val: root.left = delete(root.left, key)
+    elif key > root.val: root.right = delete(root.right, key)
+    else:
+        if not root.left: return root.right
+        elif not root.right: return root.left
+        temp = root.right
+        while temp.left: temp = temp.left
+        root.val = temp.val
+        root.right = delete(root.right, temp.val)
+    return root
+        </pre>
+        <b>Complexity</b>: Insert/Search/Delete = O(h), Display/Traversal = O(n)
+    </div>
+</section>
+
+<section>
+    <h2 class="algo-title">6. N-Queen Problem (Backtracking)</h2>
+    <div class="points">
+        Place N queens so no two attack each other.
+        <pre><button class="copy-btn">Copy</button>
+def is_safe(board, row, col, n):
+    for i in range(col):  # Check left
+        if board[row][i]: return False
+    for i,j in zip(range(row, -1, -1), range(col, -1, -1)):
+        if board[i][j]: return False
+    for i,j in zip(range(row, n, 1), range(col, -1, -1)):
+        if board[i][j]: return False
+    return True
+def solve(board, col, n):
+    if col >= n: return True
+    for i in range(n):
+        if is_safe(board, i, col, n):
+            board[i][col] = 1
+            if solve(board, col+1, n): return True
+            board[i][col] = 0
+    return False
+        </pre>
+        <b>Time Complexity</b>: O(N!)
+    </div>
+</section>
+
+<section>
+    <h2 class="algo-title">7. Sum of Subsets (Backtracking)</h2>
+    <div class="points">
+        Find subsets of nums totaling a target sum.
+        <pre><button class="copy-btn">Copy</button>
+def subset_sum(nums, target):
+    res = []
+    def bt(i, path, total):
+        if total == target: res.append(list(path)); return
+        if i >= len(nums) or total > target: return
+        bt(i+1, path+[nums[i]], total+nums[i])
+        bt(i+1, path, total)
+    bt(0, [], 0)
+    return res
+        </pre>
+    </div>
+</section>
+
+<section>
+    <h2 class="algo-title">8. Hamiltonian Cycle</h2>
+    <div class="points">
+        Visits every vertex once, returns to start.
+        <pre><button class="copy-btn">Copy</button>
+def is_safe(v, pos, path, graph, n):
+    return (graph[path[pos-1]][v] == 1) and (v not in path)
+def ham_cycle_util(graph, path, pos, n):
+    if pos == n:
+        return graph[path[pos-1]][path[0]] == 1
+    for v in range(1, n):
+        if is_safe(v, pos, path, graph, n):
+            path[pos] = v
+            if ham_cycle_util(graph, path, pos+1, n): return True
+            path[pos] = -1
+    return False
+def ham_cycle(graph):
+    n = len(graph)
+    path = [-1]*n
+    path[0] = 0
+    return ham_cycle_util(graph, path, 1, n)
+        </pre>
+        <b>Complexity</b>: O(N!)
+    </div>
+</section>
+
+<section>
+    <h2 class="algo-title">11. Naive String Matching</h2>
+    <div class="points">
+        Find all occurrences of a pattern in text by checking each substring.
+        <pre><button class="copy-btn">Copy</button>
+def naive_search(text, pattern):
+    n, m = len(text), len(pattern)
+    for i in range(n - m + 1):
+        if text[i:i+m] == pattern:
+            print(f"Pattern found at {i}")
+        </pre>
+        <b>Complexity</b>: O((n-m+1) * m)
+    </div>
+</section>
+
+<section>
+    <h2 class="algo-title">12. KMP String Matching</h2>
+    <div class="points">
+        Preprocess the pattern for efficient matching.
+        <pre><button class="copy-btn">Copy</button>
+def kmp_search(text, pattern):
+    def lps(pattern):
+        lps = [0]*len(pattern)
+        j = 0
+        for i in range(1, len(pattern)):
+            while j > 0 and pattern[i] != pattern[j]:
+                j = lps[j-1]
+            if pattern[i] == pattern[j]:
+                j += 1
+                lps[i] = j
+        return lps
+    lps_arr = lps(pattern)
+    j = 0
+    for i in range(len(text)):
+        while j>0 and text[i]!=pattern[j]:
+            j = lps_arr[j-1]
+        if text[i]==pattern[j]:
+            j+=1
+        if j==len(pattern):
+            print(f"Pattern found at {i-j+1}")
+            j = lps_arr[j-1]
+        </pre>
+        <b>Complexity</b>: O(n + m)
+    </div>
+</section>
+
+<script>
+document.querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', function() {
+        // Find the next sibling text node (the code)
+        var code = btn.parentElement.innerText.replace('Copy','').trim();
+        navigator.clipboard.writeText(code);
+        btn.innerText = 'Copied!';
+        setTimeout(()=> btn.innerText = 'Copy', 1100);
+    });
+});
+</script>
+</body>
+</html>
